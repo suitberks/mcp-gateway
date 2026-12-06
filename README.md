@@ -20,7 +20,7 @@ Sources have no public domain of their own; they are reachable only through this
 | Claude Code | `Authorization: Bearer` via `headersHelper` | `mcp-gateway-claude-token` |
 | Codex | `Authorization: Bearer` from `MCP_GATEWAY_CODEX_TOKEN` | `mcp-gateway-codex-token` |
 | agy | `Authorization: Bearer` via `mcp-proxy` launcher | `mcp-gateway-agy-token` |
-| ChatGPT | secret path `/<source>/<secret>/...`, e.g. `/telegram/<secret>/<code>/mcp` (no header support) | `mcp-gateway-chatgpt-secret` |
+| ChatGPT | secret path `/<source>/<secret>/...`, e.g. `/telegram/<secret>/mcp` (no header support) | `mcp-gateway-chatgpt-secret` |
 
 The gateway checks the client token, then calls the source with the source's own token.
 Unknown paths, tokens and secrets all get `404`. To revoke a client, rotate its variable in Dokploy.
