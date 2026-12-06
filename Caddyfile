@@ -27,18 +27,18 @@
 }
 
 :8080 {
-	# ── telegram-andrew-peptides ─────────────────────────────
-	# Telegram account andrew, read-only, chats of the "Пептиды" folder.
+	# ── telegram ─────────────────────────────────────────────
+	# Telegram MCP: /telegram/mcp is the catalog of scopes, /telegram/<code>/mcp one scope.
 
 	# ChatGPT: cannot send headers, so it uses a secret path.
-	handle_path /telegram-andrew-peptides/{$MCP_GATEWAY_CHATGPT_SECRET}/* {
-		import upstream telegram-mcp-0fezvp:8765 {$TELEGRAM_ANDREW_PEPTIDES_TOKEN}
+	handle_path /telegram/{$MCP_GATEWAY_CHATGPT_SECRET}/* {
+		import upstream telegram-mcp-0fezvp:8765 {$TELEGRAM_TOKEN}
 	}
 
-	handle_path /telegram-andrew-peptides/* {
+	handle_path /telegram/* {
 		import token_clients
 		handle @token_client {
-			import upstream telegram-mcp-0fezvp:8765 {$TELEGRAM_ANDREW_PEPTIDES_TOKEN}
+			import upstream telegram-mcp-0fezvp:8765 {$TELEGRAM_TOKEN}
 		}
 		respond 404
 	}

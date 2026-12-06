@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 network=mcp-gateway-test
 image=mcp-gateway-test
 gateway=http://127.0.0.1:18080
-upstream='"path": "/mcp", "host": "telegram-mcp-0fezvp:8765", "auth": "Bearer upstream-tok"'
+catalog='"path": "/mcp", "host": "telegram-mcp-0fezvp:8765", "auth": "Bearer upstream-tok"'
+scope='"path": "/pepcode123/mcp", "host": "telegram-mcp-0fezvp:8765", "auth": "Bearer upstream-tok"'
 failures=0
 
 cleanup() {
@@ -36,15 +37,17 @@ check() {
 	fi
 }
 
-check "claude token reaches upstream" 200 "$upstream" -H "Authorization: Bearer tok-claude" "$gateway/telegram-andrew-peptides/mcp"
-check "codex token reaches upstream" 200 "$upstream" -H "Authorization: Bearer tok-codex" "$gateway/telegram-andrew-peptides/mcp"
-check "agy token reaches upstream" 200 "$upstream" -H "Authorization: Bearer tok-agy" "$gateway/telegram-andrew-peptides/mcp"
-check "chatgpt secret path reaches upstream" 200 "$upstream" "$gateway/telegram-andrew-peptides/sec123/mcp"
-check "wrong token is hidden" 404 - -H "Authorization: Bearer nope" "$gateway/telegram-andrew-peptides/mcp"
-check "upstream token is not a client token" 404 - -H "Authorization: Bearer upstream-tok" "$gateway/telegram-andrew-peptides/mcp"
-check "empty bearer is hidden" 404 - -H "Authorization: Bearer " "$gateway/telegram-andrew-peptides/mcp"
-check "missing token is hidden" 404 - "$gateway/telegram-andrew-peptides/mcp"
-check "wrong secret path is hidden" 404 - "$gateway/telegram-andrew-peptides/sec999/mcp"
+check "claude token reaches the catalog" 200 "$catalog" -H "Authorization: Bearer tok-claude" "$gateway/telegram/mcp"
+check "codex token reaches the catalog" 200 "$catalog" -H "Authorization: Bearer tok-codex" "$gateway/telegram/mcp"
+check "agy token reaches the catalog" 200 "$catalog" -H "Authorization: Bearer tok-agy" "$gateway/telegram/mcp"
+check "token reaches a scope by code" 200 "$scope" -H "Authorization: Bearer tok-claude" "$gateway/telegram/pepcode123/mcp"
+check "chatgpt secret path reaches a scope" 200 "$scope" "$gateway/telegram/sec123/pepcode123/mcp"
+check "chatgpt secret path reaches the catalog" 200 "$catalog" "$gateway/telegram/sec123/mcp"
+check "wrong token is hidden" 404 - -H "Authorization: Bearer nope" "$gateway/telegram/mcp"
+check "upstream token is not a client token" 404 - -H "Authorization: Bearer upstream-tok" "$gateway/telegram/mcp"
+check "empty bearer is hidden" 404 - -H "Authorization: Bearer " "$gateway/telegram/mcp"
+check "missing token is hidden" 404 - "$gateway/telegram/pepcode123/mcp"
+check "wrong secret path is hidden" 404 - "$gateway/telegram/sec999/pepcode123/mcp"
 check "unknown source is hidden" 404 - -H "Authorization: Bearer tok-claude" "$gateway/other/mcp"
 check "root is hidden" 404 - "$gateway/"
 
