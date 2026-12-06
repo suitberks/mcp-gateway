@@ -1,0 +1,50 @@
+# MCP gateway: the single public entry point for personal MCP servers.
+# Traefik (Dokploy) terminates TLS for mcp.kalutskii.com and forwards plain HTTP here.
+# Every source lists the clients allowed to reach it; anything else gets 404.
+# Values in {$...} come from the Dokploy environment, see .env.example.
+{
+	admin off
+	auto_https off
+}
+
+# Proxies to an MCP server inside the Dokploy network with that server's own token.
+# args[0]: upstream host:port (the Dokploy app name), args[1]: upstream bearer token
+(upstream) {
+	reverse_proxy {args[0]} {
+		header_up Host {upstream_hostport}
+		header_up Authorization "Bearer {args[1]}"
+		flush_interval -1
+	}
+}
+
+# Clients that authenticate with a bearer token: Claude Code, Codex, agy.
+(token_clients) {
+	@token_client {
+		header Authorization "Bearer {$MCP_GATEWAY_CLAUDE_TOKEN}"
+		header Authorization "Bearer {$MCP_GATEWAY_CODEX_TOKEN}"
+		header Authorization "Bearer {$MCP_GATEWAY_AGY_TOKEN}"
+	}
+}
+
+:8080 {
+	# ── telegram-andrew-peptides ─────────────────────────────
+	# Telegram account andrew, read-only, chats of the "Пептиды" folder.
+
+	# ChatGPT: cannot send headers, so it uses a secret path.
+	handle_path /telegram-andrew-peptides/{$MCP_GATEWAY_CHATGPT_SECRET}/* {
+		import upstream telegram-mcp-0fezvp:8765 {$TELEGRAM_ANDREW_PEPTIDES_TOKEN}
+	}
+
+	handle_path /telegram-andrew-peptides/* {
+		import token_clients
+		handle @token_client {
+			import upstream telegram-mcp-0fezvp:8765 {$TELEGRAM_ANDREW_PEPTIDES_TOKEN}
+		}
+		respond 404
+	}
+
+	# ── Everything else ──────────────────────────────────────
+	handle {
+		respond 404
+	}
+}
